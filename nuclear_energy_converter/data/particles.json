@@ -1,0 +1,29 @@
+{
+    "description": "Example neutral-atom atomic masses in unified atomic mass units (u). Verify values against the mass evaluation used in your research.",
+    "particles": [
+        {
+            "name": "neutron",
+            "A": 1,
+            "Z": 0,
+            "atomic_mass_u": "1.00866491595"
+        },
+        {
+            "name": "hydrogen-1 atom",
+            "A": 1,
+            "Z": 1,
+            "atomic_mass_u": "1.00782503223"
+        },
+        {
+            "name": "carbon-12 atom",
+            "A": 12,
+            "Z": 6,
+            "atomic_mass_u": "12.00000000000"
+        },
+        {
+            "name": "carbon-13 atom",
+            "A": 13,
+            "Z": 6,
+            "atomic_mass_u": "13.00335483534"
+        }
+    ]
+}
