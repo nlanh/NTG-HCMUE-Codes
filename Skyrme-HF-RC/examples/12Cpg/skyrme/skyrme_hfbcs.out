@@ -1,0 +1,69 @@
+
+ SKYRME INTERACTION: SLy4 
+ T0,T1,T2,T3 =   -2.48891E+03   4.86820E+02  -5.46390E+02   1.37770E+04
+ X0,X1,X2,X3 =    8.34000E-01  -3.44000E-01  -1.00000E+00   1.35400E+00
+ W0,W0P,T13,ALPHA =    1.23000E+02   1.23000E+02   0.00000E+00   1.66667E-01
+ PAIR V0,X,RHO0,GAMMA =    2.79200E+02   0.00000E+00   1.60000E-01   1.00000E+00
+ WARNING: BCS IS DISABLED FOR BOTH SPECIES.
+
+ >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+          HF+BCS CALCULATION IN A BOX           
+ >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+
+ NUCLEUS:
+ -Mass number    12.
+ -Proton number   6.
+
+ BOX PARAMETERS:
+ -N. of points   400
+ -Step size       0.50E-01
+
+ CONVERGENCE PARAMETERS:
+ -Error spe       0.10E-05
+ -Error gap eq.   0.10E-05
+ -Error num. eq.  0.10E-05
+
+ POTENTIAL INCLUDED IN THE CALCULATIONS:
+ -SKYRME STANDARD WITH
+       |___ J2 TERMS... NO
+       |___ TENSOR..... NO
+ -COULOMB DIRECT....... YES
+ -COULOMB EXCHANGE..... YES
+ -SPIN-ORBIT........... YES
+ -PROT. PAIRING (BCS).. NO
+ -NEUT. PAIRING (BCS).. NO
+ -CENTER OF MASS CORR.. YES
+
+ CONVERGENCE:
+ -At iteration number:             58
+ -Maximum  error in spe:  0.78821E-05
+
+ CONVERGED SINGLE-PARTICLE LEVELS
+ Columns: n l 2j eps(MeV) v2 Nocc Delta(MeV)
+
+ PROTON LEVELS
+ Proton BCS chemical potential: not applicable
+   n   l  2j      eps(MeV)          v2                   Nocc         Delta(MeV)
+   1   0   1   -3.1185815E+01   1.0000000E+00   2.0000000E+00   0.0000000E+00
+   1   1   3   -1.4115511E+01   1.0000000E+00   4.0000000E+00   0.0000000E+00
+
+ NEUTRON LEVELS
+ Neutron BCS chemical potential: not applicable
+   n   l  2j      eps(MeV)          v2                   Nocc         Delta(MeV)
+   1   0   1   -3.4276383E+01   1.0000000E+00   2.0000000E+00   0.0000000E+00
+   1   1   3   -1.6851033E+01   1.0000000E+00   4.0000000E+00   0.0000000E+00
+
+ PAIRING SUMMARY
+ BCS pairing is disabled for both species.
+ No BCS chemical potentials are calculated.
+ v2 is the occupation probability.
+ Nocc=(2j+1)*v2.
+
+
+ OUTPOT.DAT WRITTEN AFTER HF-BCS CONVERGENCE.
+ OUTDENS.DAT WRITTEN AFTER HF-BCS CONVERGENCE.
+ BCS chemical potentials: not calculated (BCS off).
+
+
+CPU TIME (s):       0.0554
+ CALCULATION COMPLETED.

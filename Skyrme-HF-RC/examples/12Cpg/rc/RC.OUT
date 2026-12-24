@@ -1,0 +1,40 @@
+
+ ELECTRIC TRANSITION  E 1
+
+---------- MASS AND CHARGE PARAMETERS ----------
+  REDUCED MASS (RMU)        =      0.9298042
+  CENTER-OF-MASS (CMC)      =      1.0996044
+  EFFECTIVE CHARGE (EFF0)   =      0.4576142
+
+---------- BOUND-STATE AND SCATTERING ----------
+  BINDING ENERGY (EB)       =     -6.8511534 MeV
+  COULOMB PARAMETER (ETA0)  =   9.908545E-01
+  ANC                       =      6.3788622
+  SCATTERING LENGTH (SL)    =   1.434303E-76 fm
+  EFFECTIVE RANGE (REFF)    =   1.325213E+80 fm
+
+---------- NORMALIZATION AND CORRECTIONS ----------
+  FACTOR 1 (FAC1)           =   1.117011E-01
+  BINDING ENERGY (BE0)      =   1.666438E-02
+  FACTOR 2 (FAC2)           =   1.507720E-01
+
+========== ELECTRIC TRANSITION ==========
+
+---------- RADIAL COEFFICIENT ----------
+  C1                        =   1.000000E+00
+
+---------- ORBITAL ANGULAR MOMENTA ----------
+      LI      LF     LAM
+       0       1       1
+
+---------- WIGNER COEFFICIENT S1 ----------
+  S1                        =   5.000000E-01
+      JI     JCI      IT     JCF      JF     LAM
+       1       1       0       1       1       1
+
+---------- WIGNER COEFFICIENT S2 ----------
+  S2                        =   4.082483E-01
+      LI      LF      IP      JI      JF     LAM
+       0       1       1       1       1       1
+
+================================================
