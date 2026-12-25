@@ -1,68 +1,110 @@
-# Prerequisites
-*.d
+#===========================================================
+# NTG-HCMUE-Codes - GITIGNORE
+# Nuclear Theory Group - HCMUE
+#
+# Distribution policy:
+#   - Python source (.py, .pyi): INCLUDED / shared
+#   - Fortran / C / C++ source: NOT distributed
+#   - Executables, inputs, examples, scripts and docs: included
+#   - Build intermediates, caches and generated calculation
+#     outputs: excluded
+#===========================================================
 
-# Compiled Object files
-*.slo
-*.lo
+#-----------------------------------------------------------
+# Operating systems
+#-----------------------------------------------------------
+.DS_Store
+**/.DS_Store
+.AppleDouble
+Thumbs.db
+Desktop.ini
+
+#-----------------------------------------------------------
+# Fortran source code - DO NOT DISTRIBUTE
+#-----------------------------------------------------------
+*.f
+*.for
+*.ftn
+*.f90
+*.f95
+*.f03
+*.f08
+*.F
+*.FOR
+*.FTN
+*.F90
+*.F95
+*.F03
+*.F08
+
+#-----------------------------------------------------------
+# C / C++ source code - DO NOT DISTRIBUTE
+#-----------------------------------------------------------
+*.c
+*.cc
+*.cpp
+*.cxx
+*.h
+*.hpp
+
+#-----------------------------------------------------------
+# Python cache (Python source files ARE distributed)
+#-----------------------------------------------------------
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+#-----------------------------------------------------------
+# Build and compiled intermediate files
+#-----------------------------------------------------------
+build/
 *.o
-*.obj
-
-# Precompiled Headers
-*.gch
-*.pch
-
-# Linker files
-*.ilk
-
-# Debugger Files
-*.pdb
-
-# Compiled Dynamic libraries
-*.so
-*.dylib
-*.dll
-*.so.*
-
-# Fortran module files
 *.mod
 *.smod
 
-# Compiled Static libraries
-*.lai
-*.la
-*.a
-*.lib
+# Ignore PyInstaller build artifacts, but keep Python source.
+# If a packaged application is placed in dist/, it is ignored;
+# move distributable binaries to the relevant bin/ directory.
+dist/
+*.spec
 
-# Executables
-*.exe
-*.out
-*.app
+#-----------------------------------------------------------
+# Numerical calculation outputs
+#-----------------------------------------------------------
 
-# Build directories
-build/
-Build/
-build-*/
+# Generic output files
+**/OUT*.DAT
+**/*.out
 
-# CMake generated files
-CMakeFiles/
-CMakeCache.txt
-cmake_install.cmake
-Makefile
-install_manifest.txt
-compile_commands.json
+# Radiative-capture / scattering generated files
+**/PD.DAT
+**/RC.DAT
+**/RC.OUT
+**/UBOUND.IN
+**/USCATT.IN
 
+# Other common generated output
+**/DELTA.DAT
+**/DXS.DAT
+**/DXS_THETA.DAT
+**/TXS_E.DAT
+**/OUTDENS.DAT
+
+#-----------------------------------------------------------
 # Temporary files
+#-----------------------------------------------------------
 *.tmp
-*.log
 *.bak
-*.swp
+*~
+*.log
+fort.*
 
-# vcpkg
-vcpkg_installed/
-
-# debug information files
-*.dwo
-
-# test output & cache
-Testing/
-.cache/
+#-----------------------------------------------------------
+# IDE and editor
+#-----------------------------------------------------------
+.vscode/
+.idea/
