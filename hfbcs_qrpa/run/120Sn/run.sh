@@ -1,14 +1,57 @@
 #!/usr/bin/env bash
-# Run the HFB+BCS-QRPA program.
-# Expected executable: ../../bin/linux-x86_64/hfbcs-qrpa
+#===========================================================
+# HFB+BCS-QRPA RUN SCRIPT
+#===========================================================
 
 set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-PROGRAM="${SCRIPT_DIR}/../../bin/linux-x86_64/hfbcs-qrpa"
+ROOT_DIR="$(cd -- "$SCRIPT_DIR/../.." && pwd)"
 
-# Run from the directory containing this script, so input/output files
-# are resolved relative to run/.
+#===========================================================
+# DETECT OPERATING SYSTEM
+#===========================================================
+
+OS=$(uname -s)
+ARCH=$(uname -m)
+
+case "$OS" in
+    Linux)
+        OS_NAME="linux"
+        ;;
+    Darwin)
+        OS_NAME="macos"
+        ;;
+    *)
+        echo "Error: Unsupported operating system: $OS" >&2
+        exit 1
+        ;;
+esac
+
+case "$ARCH" in
+    x86_64 | amd64)
+        ARCH_NAME="x86_64"
+        ;;
+    arm64 | aarch64)
+        ARCH_NAME="arm64"
+        ;;
+    *)
+        echo "Error: Unsupported architecture: $ARCH" >&2
+        exit 1
+        ;;
+esac
+
+#===========================================================
+# SELECT EXECUTABLE
+#===========================================================
+
+BIN_DIR="${ROOT_DIR}/bin/${OS_NAME}-${ARCH_NAME}"
+PROGRAM="${BIN_DIR}/hfbcs-qrpa"
+
+#===========================================================
+# RUN PROGRAM
+#===========================================================
+
 cd "$SCRIPT_DIR"
 
 if [[ ! -f "$PROGRAM" ]]; then
@@ -16,10 +59,19 @@ if [[ ! -f "$PROGRAM" ]]; then
     exit 1
 fi
 
-# Ensure the Linux executable has execute permission.
 chmod +x "$PROGRAM"
 
+echo "==========================================================="
+echo " HFB+BCS-QRPA"
+echo "==========================================================="
+echo
+echo " OS              : $OS_NAME"
+echo " Architecture    : $ARCH_NAME"
+echo " Binary folder   : $BIN_DIR"
+echo " Working folder  : $SCRIPT_DIR"
+echo
 echo "=== Running hfbcs-qrpa ==="
+
 "$PROGRAM"
 
 echo
