@@ -1,7 +1,7 @@
 KTRAN     LAMBDA    NR        DR                            (Type of transition, steps)
 1         1         2000      0.05
 AT        AP        ZT        ZP        IT        IP        (exact if integer, twice if half-integer)
-12.00     1.0079    6         1         0         1
+12.00     1.00728   6         1         0         1
 LF        JF        JCF       NN        SF        Q-VALUE   (Configuration for bound state)
 1         1         1         0         1.00      1.944 
 LI        JI        JCI                                     (Configuration for scattering state)
