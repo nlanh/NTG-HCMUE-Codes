@@ -1,0 +1,8 @@
+NRIN      NROUT     DR
+400       2000      0.05
+KZ12
+0
+EDEP
+0.000
+RECEN     RESO      REED      REMS
+1.0000    1.000     1.000     1.000
