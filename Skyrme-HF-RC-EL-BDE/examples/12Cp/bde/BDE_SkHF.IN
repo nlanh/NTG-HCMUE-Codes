@@ -12,6 +12,6 @@ LF        JF                                                            ! lf, jf
 0         1
 DEP       DEE                                                           ! Energy step size for proton and electron
 0.001     0.0001
-LAMBDA    SN        T12       KFF       ZEFF      
--1.268    0.501     13.8      1         6       
+SN        T12       KFF       ZEFF      
+0.501     13.8      1         0       
 \\\\\\\\\\\\\\\\\\\\\\\\

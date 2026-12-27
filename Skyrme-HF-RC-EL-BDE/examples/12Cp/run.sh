@@ -187,9 +187,7 @@ run_elastic() {
 # Calculation 5: Beta-delayed proton emission
 #-----------------------------------------------------------
 run_bde() {
-    check_file "$BDE_DIR/UI.IN"
-    check_file "$BDE_DIR/UF.IN"
-    check_file "$BDE_DIR/BDE_SkHF.IN"
+    check_file "$BDE_DIR/OUTPOT.DAT"
 
     run_program "[5/5] Running beta-delayed proton emission..." \
         "$BDE_DIR" "$EXE_BDE"
