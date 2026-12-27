@@ -1,0 +1,10 @@
+NRIN      NROUT     DR
+300       2000      0.05
+KZ12I
+0
+RECENI    RESOI     REMSI
+1.000     1.000     1.000
+KZ12F
+6
+RECENF    RESOF     REMSF
+1.000     1.000     1.000

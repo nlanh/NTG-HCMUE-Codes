@@ -1,0 +1,17 @@
+NR        DR                                                            ! Number of radial steps and radial step size
+2000      0.05
+AT        KZT                                                           ! Masses, charges, and spins of target, exact spin if integer, twice if half-integer
+12.0      6          
+API       KZPI      IPI                                                 ! Masses, charges, and spins of entrance-channel projectile, exact spin if integer, twice if half-integer
+1.0086    0         1
+LI        JI        NN                                                  ! li, ji = li + s, node
+0         1         1
+APF       KZPF      IPF                                                 ! Masses, charges, and spins of exit-channel projectile, exact spin if integer, twice if half-integer
+1.0073    1         1
+LF        JF                                                            ! lf, jf = lf + s
+0         1
+DEP       DEE                                                           ! Energy step size for proton and electron
+0.001     0.0001
+LAMBDA    SN        T12       KFF       ZEFF      
+-1.268    0.501     13.8      1         6       
+\\\\\\\\\\\\\\\\\\\\\\\\
