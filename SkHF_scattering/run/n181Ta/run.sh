@@ -31,13 +31,40 @@ tagname="${ZP}_${ZT}_${AT}_nofit"
 
 WORK_DIR="$PWD"
 
-# The original executables are located three levels above the
-# calculation subdirectories, in the bin directory.
-BIN_DIR="$(realpath -m "$WORK_DIR/skyrme_rpa/../../../bin")"
+# The executables are stored in platform-specific subdirectories:
+#   bin/linux-x86_64/
+#   bin/macos-arm64/
+BIN_ROOT="$(cd "$WORK_DIR/../../" && pwd)/bin"
+
+OS_NAME="$(uname -s)"
+ARCH_NAME="$(uname -m)"
+
+case "$OS_NAME:$ARCH_NAME" in
+    Linux:x86_64)
+        PLATFORM_DIR="linux-x86_64"
+        ;;
+    Darwin:arm64)
+        PLATFORM_DIR="macos-arm64"
+        ;;
+    *)
+        echo "ERROR: Unsupported operating system/architecture: $OS_NAME/$ARCH_NAME" >&2
+        echo "Supported platforms: Linux x86_64, macOS arm64." >&2
+        exit 1
+        ;;
+esac
+
+BIN_DIR="$BIN_ROOT/$PLATFORM_DIR"
+
+if [[ ! -d "$BIN_DIR" ]]; then
+    echo "ERROR: Platform binary directory not found: $BIN_DIR" >&2
+    exit 1
+fi
 
 skyrmerpapath="$BIN_DIR/skyrme_rpa"
 skomppath="$BIN_DIR/POT_SKOMP"
 scattpath="$BIN_DIR/SCATT_SKOMP_STD"
+
+echo "Detected platform: $PLATFORM_DIR"
 
 # ============================================================
 # RUN SELECTION
