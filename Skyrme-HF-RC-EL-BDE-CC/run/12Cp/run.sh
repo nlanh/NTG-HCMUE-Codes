@@ -9,8 +9,9 @@
 #   ./run.sh 1     Run Skyrme HF-BCS
 #   ./run.sh 2     Generate all potentials (RC + EL + BDE)
 #   ./run.sh 3     Run radiative capture
-#   ./run.sh 4     Run elastic scattering
+#   ./run.sh 4     Run single-channel elastic scattering
 #   ./run.sh 5     Run beta-delayed proton emission
+#   ./run.sh 6     Run coupled-channel elastic scattering
 #===========================================================
 
 set -euo pipefail
@@ -26,6 +27,8 @@ RC_DIR="$SCRIPT_DIR/rc"
 EL_DIR="$SCRIPT_DIR/el"
 BDE_DIR="$SCRIPT_DIR/bde"
 
+# Both elastic-scattering executables use the elastic-scattering
+# working directory. Keep their input/output filenames distinct.
 #-----------------------------------------------------------
 # Detect operating system and architecture
 #-----------------------------------------------------------
@@ -59,6 +62,7 @@ EXE_HFBCS="$BIN_DIR/skyrme_hfbcs$EXT"
 EXE_POT="$BIN_DIR/POT_SkHF$EXT"
 EXE_RC="$BIN_DIR/RC_SkHF$EXT"
 EXE_SCATT="$BIN_DIR/SCATT_SkHF$EXT"
+EXE_SCATT_CC="$BIN_DIR/SCATT_CC_SkHF$EXT"
 EXE_BDE="$BIN_DIR/BDE_SkHF$EXT"
 
 #-----------------------------------------------------------
@@ -112,13 +116,14 @@ check_executable "$EXE_HFBCS"
 check_executable "$EXE_POT"
 check_executable "$EXE_RC"
 check_executable "$EXE_SCATT"
+check_executable "$EXE_SCATT_CC"
 check_executable "$EXE_BDE"
 
 #-----------------------------------------------------------
 # Calculation 1: Skyrme HF-BCS
 #-----------------------------------------------------------
 run_skyrme() {
-    run_program "[1/5] Running Skyrme HF-BCS..." \
+    run_program "[1/6] Running Skyrme HF-BCS..." \
         "$SKYRME_DIR" "$EXE_HFBCS"
 
     check_file "$SKYRME_DIR/OUTPOT.DAT"
@@ -129,28 +134,25 @@ run_skyrme() {
 #-----------------------------------------------------------
 run_potential_rc() {
     check_file "$SKYRME_DIR/OUTPOT.DAT"
-
     cp -f "$SKYRME_DIR/OUTPOT.DAT" "$RC_DIR/OUTPOT.DAT"
 
-    run_program "[2/5] Generating radiative-capture potential..." \
+    run_program "[2/6] Generating radiative-capture potential..." \
         "$RC_DIR" "$EXE_POT"
 }
 
 run_potential_elastic() {
     check_file "$SKYRME_DIR/OUTPOT.DAT"
-
     cp -f "$SKYRME_DIR/OUTPOT.DAT" "$EL_DIR/OUTPOT.DAT"
 
-    run_program "[2/5] Generating elastic-scattering potential..." \
+    run_program "[2/6] Generating elastic-scattering potential..." \
         "$EL_DIR" "$EXE_POT"
 }
 
 run_potential_bde() {
     check_file "$SKYRME_DIR/OUTPOT.DAT"
-
     cp -f "$SKYRME_DIR/OUTPOT.DAT" "$BDE_DIR/OUTPOT.DAT"
 
-    run_program "[2/5] Generating BDE potentials..." \
+    run_program "[2/6] Generating BDE potentials..." \
         "$BDE_DIR" "$EXE_POT"
 
     check_file "$BDE_DIR/UI.IN"
@@ -169,17 +171,17 @@ run_potentials() {
 run_rc() {
     check_file "$RC_DIR/OUTPOT.DAT"
 
-    run_program "[3/5] Running radiative capture..." \
+    run_program "[3/6] Running radiative capture..." \
         "$RC_DIR" "$EXE_RC"
 }
 
 #-----------------------------------------------------------
-# Calculation 4: Elastic scattering
+# Calculation 4: Single-channel elastic scattering
 #-----------------------------------------------------------
 run_elastic() {
     check_file "$EL_DIR/OUTPOT.DAT"
 
-    run_program "[4/5] Running elastic scattering..." \
+    run_program "[4/6] Running single-channel elastic scattering..." \
         "$EL_DIR" "$EXE_SCATT"
 }
 
@@ -189,8 +191,18 @@ run_elastic() {
 run_bde() {
     check_file "$BDE_DIR/OUTPOT.DAT"
 
-    run_program "[5/5] Running beta-delayed proton emission..." \
+    run_program "[5/6] Running beta-delayed proton emission..." \
         "$BDE_DIR" "$EXE_BDE"
+}
+
+#-----------------------------------------------------------
+# Calculation 6: Coupled-channel elastic scattering
+#-----------------------------------------------------------
+run_elastic_cc() {
+    check_file "$EL_DIR/OUTPOT.DAT"
+
+    run_program "[6/6] Running coupled-channel elastic scattering..." \
+        "$EL_DIR" "$EXE_SCATT_CC"
 }
 
 #-----------------------------------------------------------
@@ -205,6 +217,7 @@ run_all() {
     run_rc
     run_elastic
     run_bde
+    run_elastic_cc
 }
 
 #-----------------------------------------------------------
@@ -224,7 +237,6 @@ echo "==========================================================="
 # Select calculation mode
 #-----------------------------------------------------------
 if [[ $# -eq 0 ]]; then
-
     echo
     echo " Select calculation option:"
     echo
@@ -232,48 +244,31 @@ if [[ $# -eq 0 ]]; then
     echo "   1. Run Skyrme HF-BCS"
     echo "   2. Generate potentials (RC + EL + BDE)"
     echo "   3. Run radiative capture (RC)"
-    echo "   4. Run elastic scattering (EL)"
+    echo "   4. Run single-channel elastic scattering (EL)"
     echo "   5. Run beta-delayed proton emission (BDE)"
+    echo "   6. Run coupled-channel elastic scattering (CC)"
     echo
 
     read -r -p " Enter option [0]: " MODE
     MODE="${MODE:-0}"
-
 elif [[ $# -eq 1 ]]; then
-
     MODE="$1"
-
 else
-
-    die "Usage: ./run.sh [0|1|2|3|4|5]"
-
+    die "Usage: ./run.sh [0|1|2|3|4|5|6]"
 fi
 
 #-----------------------------------------------------------
 # Execute selected calculation
 #-----------------------------------------------------------
 case "$MODE" in
-    0)
-        run_all
-        ;;
-    1)
-        run_skyrme
-        ;;
-    2)
-        run_potentials
-        ;;
-    3)
-        run_rc
-        ;;
-    4)
-        run_elastic
-        ;;
-    5)
-        run_bde
-        ;;
-    *)
-        die "Invalid option: $MODE. Please select 0, 1, 2, 3, 4 or 5."
-        ;;
+    0) run_all ;;
+    1) run_skyrme ;;
+    2) run_potentials ;;
+    3) run_rc ;;
+    4) run_elastic ;;
+    5) run_bde ;;
+    6) run_elastic_cc ;;
+    *) die "Invalid option: $MODE. Please select 0, 1, 2, 3, 4, 5 or 6." ;;
 esac
 
 #-----------------------------------------------------------

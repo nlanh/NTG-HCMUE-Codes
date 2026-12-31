@@ -10,3 +10,5 @@ IDEG                                                                    (Angle f
 180
 KLI       KJI                                                           (JI = 1 for j = l + 1/2, JI = 2 for j = l - 1/2, KLI <= LMAX)
 0         1
+CC_MAXCH  LAMBDA_SS
+10         6.0
