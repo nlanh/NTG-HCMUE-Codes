@@ -15,3 +15,22 @@ class TestMassConversion(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestAME2020Lookup(unittest.TestCase):
+    def test_helium4_lookup(self):
+        from core.mass import get_atomic_mass
+        self.assertEqual(get_atomic_mass(4, 2), Decimal("4.00260325413"))
+
+    def test_lithium6_lookup(self):
+        from core.mass import get_atomic_mass
+        self.assertEqual(get_atomic_mass(6, 3), Decimal("6.01512288742"))
+
+    def test_beryllium7_lookup(self):
+        from core.mass import get_atomic_mass
+        self.assertEqual(get_atomic_mass(7, 4), Decimal("7.016928714"))
+
+    def test_missing_nuclide(self):
+        from core.mass import get_atomic_mass
+        with self.assertRaises(ValueError):
+            get_atomic_mass(1, 2)

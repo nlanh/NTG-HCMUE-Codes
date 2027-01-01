@@ -1,0 +1,12 @@
+NR        DR
+2000      0.05
+AT        AP        ZT        ZP        IT        IP
+6.0134771 1.0072765 3         1         1         1
+CC_MAXCH  LAMBDA_SS
+10        0.100
+J2MIN     J2MAX     KPAR
+1         9         0
+NROOTMAX
+20
+WAVEFUNCTION_OUTPUT  BLOCK
+0                   2

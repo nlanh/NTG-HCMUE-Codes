@@ -4,6 +4,7 @@ from tkinter import ttk, messagebox
 from decimal import Decimal, InvalidOperation
 
 from core.reaction import calculate_q_value
+from core.mass import get_atomic_mass
 
 
 class QValueTab(ttk.Frame):
@@ -15,6 +16,22 @@ class QValueTab(ttk.Frame):
         self.result_text = tk.StringVar(value="Enter the four particles and click Calculate Q.")
         self.details_text = tk.StringVar(value="")
         self._build()
+        for particle in ("A", "a", "B", "b"):
+            for field in ("A", "Z"):
+                self.entries[(particle, field)].trace_add(
+                    "write", lambda *_: self._refresh_masses()
+                )
+        self._refresh_masses()
+
+    def _refresh_masses(self):
+        for particle in ("A", "a", "B", "b"):
+            try:
+                A = int(self.entries[(particle, "A")].get())
+                Z = int(self.entries[(particle, "Z")].get())
+                mass = Decimal(0) if A == 0 and Z == 0 else get_atomic_mass(A, Z)
+                self.entries[(particle, "mass")].set(f"{mass:.12f}")
+            except (ValueError, ArithmeticError):
+                self.entries[(particle, "mass")].set("—")
 
     def _build(self):
         ttk.Label(
@@ -23,7 +40,7 @@ class QValueTab(ttk.Frame):
         ).pack(anchor="w")
         ttk.Label(
             self,
-            text="Enter atomic masses for massive particles. For gamma, enter A = 0, Z = 0, mass = 0.",
+            text="Enter A and Z; atomic masses are retrieved automatically from AME2020. For gamma, enter A = 0, Z = 0.",
         ).pack(anchor="w", pady=(2, 12))
 
         reaction = ttk.LabelFrame(self, text="Reaction: A + a → B + b", padding=10)
@@ -57,7 +74,7 @@ class QValueTab(ttk.Frame):
             for col, particle in enumerate(keys, start=1):
                 var = tk.StringVar(value=defaults[particle][field])
                 self.entries[(particle, field)] = var
-                ttk.Entry(reaction, textvariable=var, width=17).grid(
+                ttk.Entry(reaction, textvariable=var, width=17, state=("readonly" if field == "mass" else "normal")).grid(
                     row=row, column=col, padx=5, pady=5, sticky="ew"
                 )
 
@@ -109,9 +126,6 @@ class QValueTab(ttk.Frame):
     def _read_particle(self, particle):
         A = self._number(self.entries[(particle, "A")].get(), f"A of {particle}")
         Z_value = self._number(self.entries[(particle, "Z")].get(), f"Z of {particle}")
-        mass = self._number(self.entries[(particle, "mass")].get(),
-                            f"Atomic mass of {particle}")
-
         if A != A.to_integral_value() or A < 0:
             raise ValueError(f"Mass number A of {particle} must be a non-negative integer.")
         if Z_value != Z_value.to_integral_value() or Z_value < 0 or Z_value > A:
@@ -119,12 +133,12 @@ class QValueTab(ttk.Frame):
 
         # Photon convention: A=0, Z=0, rest mass=0.
         if A == 0:
-            if Z_value != 0 or mass != 0:
-                raise ValueError(
-                    f"{particle}: for a photon (gamma), enter A = 0, Z = 0, mass = 0."
-                )
-        elif mass <= 0:
-            raise ValueError(f"Atomic mass of {particle} must be positive.")
+            if Z_value != 0:
+                raise ValueError(f"{particle}: for gamma, enter A = 0 and Z = 0.")
+            mass = Decimal(0)
+        else:
+            mass = get_atomic_mass(int(A), int(Z_value))
+            self.entries[(particle, "mass")].set(f"{mass:.12f}")
 
         return int(A), int(Z_value), mass
 

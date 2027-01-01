@@ -3,9 +3,10 @@ import tkinter as tk
 from tkinter import ttk, messagebox
 from decimal import Decimal, InvalidOperation
 
-from core.mass import atomic_to_nuclear_mass
-from core.kinematics import lab_to_cm, cm_to_lab
-from gui.styles import APP_TITLE, WINDOW_GEOMETRY, PADDING
+from core.mass import atomic_to_nuclear_mass, get_atomic_mass
+from core.kinematics import (lab_to_cm, cm_to_lab,
+                              lab_angle_to_cm, cm_angle_to_lab)
+from gui.styles import (APP_TITLE, WINDOW_GEOMETRY, PADDING, AUTHOR, AFFILIATION, APP_VERSION, APP_YEAR, AUTHOR_EMAIL)
 from gui.qvalue_tab import QValueTab
 
 
@@ -36,12 +37,17 @@ class EnergyConverterTab(ttk.Frame):
             "projectile": tk.StringVar(value="A1"),
             "direction": tk.StringVar(value="E_lab → E_cm"),
             "precision": tk.StringVar(value="10"),
+            "angle": tk.StringVar(value="165.0"),
+            "angle_direction": tk.StringVar(value="θ_cm → θ_lab"),
         }
         self.mass1_text = tk.StringVar(value="—")
         self.mass2_text = tk.StringVar(value="—")
         self.result_text = tk.StringVar(value="Enter the data and click Convert.")
         self.details_text = tk.StringVar(value="")
+        self.angle_result_text = tk.StringVar(value="Enter an angle and click Convert angle.")
         self._build()
+        for key in ("A1", "Z1", "A2", "Z2"):
+            self.v[key].trace_add("write", lambda *_: self.update_masses())
         self.update_masses()
 
     def _build(self):
@@ -65,7 +71,7 @@ class EnergyConverterTab(ttk.Frame):
             ("Atomic mass (u)", "M1", "M2"),
         ), start=1):
             ttk.Label(particles, text=label).grid(row=r, column=0, sticky="w", padx=5, pady=4)
-            ttk.Entry(particles, textvariable=self.v[k1], width=24).grid(
+            ttk.Entry(particles, textvariable=self.v[k1], width=24, state=("readonly" if k1.startswith("M") else "normal")).grid(
                 row=r, column=1, sticky="ew", padx=5, pady=4
             )
             ttk.Entry(particles, textvariable=self.v[k2], width=24).grid(
@@ -121,6 +127,33 @@ class EnergyConverterTab(ttk.Frame):
             row=2, column=3, sticky="w", padx=5, pady=5
         )
 
+        angles = ttk.LabelFrame(frame, text="Scattering-angle conversion", padding=10)
+        angles.pack(fill="x", pady=(0, 10))
+        ttk.Label(angles, text="Conversion:").grid(row=0, column=0, sticky="w", padx=5, pady=4)
+        ttk.Combobox(
+            angles, textvariable=self.v["angle_direction"], state="readonly",
+            values=("θ_cm → θ_lab", "θ_lab → θ_cm"), width=18
+        ).grid(row=0, column=1, sticky="w", padx=5, pady=4)
+        ttk.Label(angles, text="Input angle (degrees):").grid(
+            row=0, column=2, sticky="w", padx=5, pady=4
+        )
+        ttk.Entry(angles, textvariable=self.v["angle"], width=14).grid(
+            row=0, column=3, sticky="w", padx=5, pady=4
+        )
+        ttk.Button(angles, text="Convert angle", command=self.convert_angle).grid(
+            row=0, column=4, sticky="w", padx=5, pady=4
+        )
+        ttk.Label(angles, textvariable=self.angle_result_text,
+                  font=("TkDefaultFont", 11, "bold")).grid(
+            row=1, column=0, columnspan=5, sticky="w", padx=5, pady=(5, 2)
+        )
+        ttk.Label(
+            angles, text=("Uses the selected projectile and particle masses above. "
+                          "In relativistic mode, the incident beam energy is taken "
+                          "from Input energy (MeV)."),
+            foreground="#555555", wraplength=700
+        ).grid(row=2, column=0, columnspan=5, sticky="w", padx=5, pady=(3, 0))
+
         buttons = ttk.Frame(frame)
         buttons.pack(fill="x", pady=(0, 10))
         ttk.Button(buttons, text="Convert", command=self.convert).pack(side="left")
@@ -151,13 +184,12 @@ class EnergyConverterTab(ttk.Frame):
         for suffix in ("1", "2"):
             A = to_decimal(self.v["A" + suffix].get(), "A" + suffix)
             Z_decimal = to_decimal(self.v["Z" + suffix].get(), "Z" + suffix)
-            atomic_mass = to_decimal(self.v["M" + suffix].get(), "Atomic mass A" + suffix)
-
             if A <= 0 or A != A.to_integral_value():
                 raise ValueError(f"A{suffix} must be a positive integer.")
             if Z_decimal < 0 or Z_decimal != Z_decimal.to_integral_value() or Z_decimal > A:
                 raise ValueError(f"Z{suffix} must be an integer between 0 and A.")
             Z = int(Z_decimal)
+            atomic_mass = get_atomic_mass(int(A), Z)
             nuclear_mass = atomic_to_nuclear_mass(atomic_mass, Z)
             data.append((int(A), Z, atomic_mass, nuclear_mass))
         return data[0], data[1]
@@ -165,6 +197,8 @@ class EnergyConverterTab(ttk.Frame):
     def update_masses(self):
         try:
             p1, p2 = self._read_particle_data()
+            self.v["M1"].set(f"{p1[2]:.12f}")
+            self.v["M2"].set(f"{p2[2]:.12f}")
             self.mass1_text.set(f"{p1[3]:.15f}")
             self.mass2_text.set(f"{p2[3]:.15f}")
         except (ValueError, ArithmeticError):
@@ -217,6 +251,40 @@ class EnergyConverterTab(ttk.Frame):
         except (ValueError, ArithmeticError) as exc:
             messagebox.showerror("Input error", str(exc))
 
+    def convert_angle(self):
+        try:
+            p1, p2 = self._read_particle_data()
+            projectile = self.v["projectile"].get()
+            mp, mt = (p1[3], p2[3]) if projectile == "A1" else (p2[3], p1[3])
+            angle = float(to_decimal(self.v["angle"].get(), "Input angle"))
+            if not 0.0 <= angle <= 180.0:
+                raise ValueError("Input angle must be between 0 and 180 degrees.")
+
+            relativistic = self.v["mode"].get() == "Relativistic"
+            beam_energy = to_decimal(self.v["energy"].get(), "Input energy")
+            if beam_energy <= 0 and relativistic:
+                raise ValueError("Relativistic angle conversion requires positive Input energy.")
+
+            direction = self.v["angle_direction"].get()
+            if direction == "θ_cm → θ_lab":
+                result = cm_angle_to_lab(
+                    angle, mp, mt, relativistic=relativistic, t_lab=beam_energy
+                )
+                result_name = "θ_lab"
+            else:
+                result = lab_angle_to_cm(
+                    angle, mp, mt, relativistic=relativistic, t_lab=beam_energy
+                )
+                result_name = "θ_cm"
+
+            self.angle_result_text.set(
+                f"{result_name} = {result:.8f}°   "
+                f"(Projectile: {projectile}; target: {'A2' if projectile == 'A1' else 'A1'})"
+            )
+            self.update_masses()
+        except (ValueError, ArithmeticError) as exc:
+            messagebox.showerror("Angle conversion error", str(exc))
+
     def swap_particles(self):
         for first, second in (("A1", "A2"), ("Z1", "Z2"), ("M1", "M2")):
             x, y = self.v[first].get(), self.v[second].get()
@@ -243,12 +311,27 @@ class NuclearEnergyConverterApp:
 
     def __init__(self, root):
         self.root = root
-        self.root.title(APP_TITLE)
+        self.root.title(f"{APP_TITLE} - v{APP_VERSION}")
         self.root.geometry(WINDOW_GEOMETRY)
-        self.root.minsize(760, 680)
+        self.root.minsize(760, 760)
+
+        menubar = tk.Menu(root)
+        help_menu = tk.Menu(menubar, tearoff=0)
+        help_menu.add_command(label="About", command=self.show_about)
+        menubar.add_cascade(label="Help", menu=help_menu)
+        self.root.config(menu=menubar)
 
         notebook = ttk.Notebook(root)
         notebook.pack(fill="both", expand=True)
+        footer = ttk.Label(
+            root,
+            text=f"Version {APP_VERSION} ({APP_YEAR})  |  "
+                 f"{AUTHOR}  |  {AFFILIATION}  |  {AUTHOR_EMAIL}",
+            anchor="center",
+            justify="center",
+            padding=(8, 5),
+        )
+        footer.pack(side="bottom", fill="x")
 
         energy_frame = ttk.Frame(notebook)
         qvalue_frame = ttk.Frame(notebook)
@@ -258,3 +341,14 @@ class NuclearEnergyConverterApp:
 
         EnergyConverterTab(energy_frame).pack(fill="both", expand=True)
         QValueTab(qvalue_frame).pack(fill="both", expand=True)
+
+
+    def show_about(self):
+        messagebox.showinfo(
+            f"About {APP_TITLE}",
+            f"{APP_TITLE}\n"
+            f"Version {APP_VERSION} ({APP_YEAR})\n\n"
+            f"Author: {AUTHOR}\n"
+            f"{AFFILIATION}\n"
+            f"Email: {AUTHOR_EMAIL}"
+        )
