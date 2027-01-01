@@ -3,7 +3,7 @@ NR        DR
 AT        AP        ZT        ZP        IT        IP
 6.0134771 1.0072765 3         1         1         1
 CC_MAXCH  LAMBDA_SS
-10        0.100
+10        0.000
 J2MIN     J2MAX     KPAR
 1         9         0
 NROOTMAX
